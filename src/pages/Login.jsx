@@ -68,15 +68,23 @@ export default function Login() {
           onChange={handleStudentNumberChange}
           onBlur={handleStudentNumberBlur}
           aria-invalid={errors.studentNumber ? 'true' : 'false'}
-          aria-describedby="student-number-error"
+          aria-describedby="student-number-help student-number-error"
         />
-        <div id="student-number-error" aria-live="polite">
+        <p id="student-number-help" className="login-help">
+          Format: YEAR-NUMBER-CAMPUS-0 (regular) or -1 (irregular)
+        </p>
+        <div id="student-number-error">
           {errors.studentNumber && (
             <p className="field-error" role="alert">
               ✕ {errors.studentNumber}
             </p>
           )}
         </div>
+        {parsed.valid && (
+          <p className="login-detected">
+            ✓ {parsed.campus} · {parsed.status} student
+          </p>
+        )}
 
         <label htmlFor="password" className="login-label">
           Password
