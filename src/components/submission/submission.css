@@ -1,0 +1,165 @@
+/* ---------- Assignment page ---------- */
+.assignment-back {
+  display: inline-block;
+  margin-bottom: var(--space-2);
+  font-weight: 600;
+}
+
+.assignment-title {
+  color: var(--maroon);
+  margin-bottom: var(--space-1);
+}
+
+.assignment-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: var(--space-4);
+}
+
+.assignment-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.assignment-instructions {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.late-note {
+  color: var(--danger);
+  font-weight: 600;
+  margin: 0 0 var(--space-3);
+}
+
+/* ---------- Dropzone ---------- */
+.dropzone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  padding: var(--space-4) var(--space-3);
+  text-align: center;
+}
+
+.dropzone.dragging {
+  border-color: var(--maroon);
+  background: var(--gold-light);
+}
+
+.dropzone.invalid {
+  border-color: var(--danger);
+}
+
+.dropzone-title {
+  margin: 0;
+  font-weight: 700;
+  color: var(--maroon);
+}
+
+.dropzone-or {
+  margin: var(--space-1) 0 var(--space-2);
+  color: var(--muted);
+}
+
+.dropzone-hint {
+  margin: var(--space-3) 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* ---------- Selected file ---------- */
+.selected-file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  border: 2px solid var(--maroon);
+  border-radius: var(--radius);
+  background: var(--white);
+  padding: var(--space-3);
+}
+
+.selected-file-icon {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.selected-file-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.selected-file-name {
+  overflow-wrap: anywhere; /* long file names shouldn't break the layout */
+}
+
+.selected-file-size {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.submit-row {
+  margin-top: var(--space-3);
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ---------- Confirmation ---------- */
+.confirmation {
+  border-top: 4px solid var(--success);
+}
+
+.confirmation h2 {
+  color: var(--success);
+}
+
+.confirmation-details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-3);
+  margin: 0 0 var(--space-3);
+}
+
+.confirmation-details dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.confirmation-details dd {
+  margin: 0;
+}
+
+.confirmation-file {
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+
+.confirmation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.confirmation-actions .btn {
+  text-decoration: none;
+}
+
+@media (max-width: 768px) {
+  .assignment-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .selected-file {
+    flex-wrap: wrap;
+  }
+}
