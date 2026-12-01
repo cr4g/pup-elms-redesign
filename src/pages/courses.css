@@ -1,0 +1,32 @@
+.courses-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
+
+.courses-header h1 {
+  color: var(--maroon);
+  margin: 0;
+}
+
+.courses-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-3);
+}
+
+/* Past courses: mas mahinahon ang itsura (gray border) */
+.course-past .course-card { border-color: var(--border); }
+.course-past .course-card strong { color: var(--muted); }
+
+.courses-empty {
+  text-align: center;
+  padding: var(--space-5) var(--space-3);
+}
+
+@media (max-width: 640px) {
+  .courses-header .btn { width: 100%; }
+}
