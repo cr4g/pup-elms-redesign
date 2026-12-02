@@ -1,3 +1,4 @@
+import BackToCourse from '../components/common/BackToCourse'
 import { useId, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
@@ -24,7 +25,7 @@ export default function Assignment() {
       <>
         <h1 style={{ color: 'var(--maroon)' }}>Assignment not found</h1>
         <p>This assignment doesn't exist or can't be opened in this prototype.</p>
-        <Link to="/">Back to Home</Link>
+        <BackToCourse />
       </>
     )
   }
@@ -74,9 +75,7 @@ function AssignmentView({ assignment }) {
 
   return (
     <>
-      <Link to="/" className="assignment-back">
-        <span aria-hidden="true">←</span> Back to Home
-      </Link>
+      <BackToCourse className="assignment-back" />
       <h1 className="assignment-title" ref={titleRef} tabIndex={-1}>
         {assignment.title}
       </h1>
