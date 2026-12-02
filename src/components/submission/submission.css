@@ -162,4 +162,23 @@
   .selected-file {
     flex-wrap: wrap;
   }
+
+    /* Icon ng file (puti ang icon kaya nasa maroon na kahon) */
+    .file-icon-box {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 40px;
+        height: 40px;
+        background: var(--maroon);
+        border-radius: var(--radius);
+    }
+
+        .file-icon-box img {
+            display: block;
+            width: 24px;
+            height: 24px;
+        }
+
 }

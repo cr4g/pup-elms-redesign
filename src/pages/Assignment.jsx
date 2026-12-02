@@ -1,3 +1,4 @@
+import Icon from '../components/common/Icon'
 import { useId, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
@@ -75,7 +76,7 @@ function AssignmentView({ assignment }) {
   return (
     <>
       <Link to="/" className="assignment-back">
-        ← Back to Home
+        <Icon name="arrow-left" /> Back to Home
       </Link>
       <h1 className="assignment-title" ref={titleRef} tabIndex={-1}>
         {assignment.title}
@@ -124,7 +125,7 @@ function AssignmentView({ assignment }) {
               <div id={errorId}>
                 {error && (
                   <p className="field-error" role="alert">
-                    ✕ {error}
+                    <Icon name="x" size={14} /> {error}
                   </p>
                 )}
               </div>

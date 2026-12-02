@@ -1,0 +1,25 @@
+.modal.modal-wide {
+    max-width: 900px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+}
+
+.modal-wide h2 {
+    overflow-wrap: anywhere;
+    font-size: 1.1rem;
+    color: var(--maroon);
+}
+
+.file-preview-frame {
+    width: 100%;
+    height: 65vh;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+}
+
+.file-preview-note {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: var(--space-2) 0 0;
+}

@@ -1,146 +1,205 @@
-import { useMemo, useState } from 'react';
-import { formatDateTime, formatRelativeDeadline, formatSubmissionTiming } from '../utils/formatDate';
-import './Grades.css';
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useApp } from '../context/AppContext'
+import { getCountdown } from '../hooks/useCountdown'
+import StatusBadge from '../components/common/StatusBadge'
+import { formatDateTime } from '../components/submission/formatDateTime'
+import { gradebook } from '../data/gradebook'
+import './Grades.css'
 
-// ---- Sample data (all names/dates/values are sample data, per the proposal) ----
-// Once Member 1's AppContext is merged, replace with shared data:
-//   const { grades } = useApp();   ->   <Grades items={grades} />
-const NOW = new Date();
-const h = (n) => new Date(NOW.getTime() + n * 3600 * 1000);
-const SAMPLE_GRADES = [
-  { id: 1, course: 'COMP 013 – Human-Computer Interaction', title: 'Activity 3: Heuristic Evaluation', due: h(-60), submittedAt: h(-110), status: 'graded', score: 46, max: 50, feedback: 'Clear findings. Add severity ratings next time.' },
-  { id: 2, course: 'COMP 013 – Human-Computer Interaction', title: 'Project Proposal', due: h(-20), submittedAt: h(-26), status: 'submitted' },
-  { id: 3, course: 'COMP 013 – Human-Computer Interaction', title: 'Wireframe Draft', due: h(52), status: 'none' },
-  { id: 4, course: 'COSC 105 – Data Structures', title: 'Lab 5: Linked Lists', due: h(-100), submittedAt: h(-96), status: 'graded', score: 38, max: 50, feedback: 'Good logic. Handle the empty-list case.' },
-  { id: 5, course: 'COSC 105 – Data Structures', title: 'Quiz Reflection', due: h(-30), status: 'missing' },
-  { id: 6, course: 'COSC 105 – Data Structures', title: 'Lab 6: Stacks and Queues', due: h(120), status: 'none' },
-];
-
-const pct = (g) => Math.round((g.score / g.max) * 100);
-const plainWords = (p) =>
-  p >= 90 ? 'Excellent work' : p >= 80 ? 'Very good' : p >= 70 ? 'Good' : p >= 60 ? 'Passing – review your feedback' : 'Needs improvement – talk to your instructor';
-
-const BADGES = {
-  graded:    { cls: 'graded',    icon: '✔', text: 'Graded' },
-  submitted: { cls: 'submitted', icon: '⏳', text: 'Submitted – waiting for grade' },
-  missing:   { cls: 'missing',   icon: '!', text: 'Missing – not submitted' },
-  none:      { cls: 'none',      icon: '○', text: 'Not submitted yet' },
-};
-
-function Badge({ status }) {
-  const b = BADGES[status] ?? BADGES.none;
-  // Icon + text, so status never relies on color alone.
-  return <span className={`badge badge--${b.cls}`}><span aria-hidden="true">{b.icon}</span>{b.text}</span>;
+const STATUS_UI = {
+    graded: { variant: 'success', text: 'Graded' },
+    waiting: { variant: 'warning', text: 'Submitted – waiting for grade' },
+    missing: { variant: 'danger', text: 'Missing – not submitted' },
+    pending: { variant: 'neutral', text: 'Not submitted yet' },
 }
 
-export default function Grades({ items = SAMPLE_GRADES, now = NOW }) {
-  const [courseFilter, setCourseFilter] = useState('all');
-  const courses = useMemo(() => [...new Set(items.map((i) => i.course))], [items]);
+// "2 days early" / "6 hours late"
+function earlyLate(submittedAt, dueAt) {
+    const diff = new Date(dueAt) - new Date(submittedAt)
+    const mins = Math.round(Math.abs(diff) / 60000)
+    let amount
+    if (mins < 60) {
+        amount = `${mins} min${mins === 1 ? '' : 's'}`
+    } else if (mins < 1440) {
+        const h = Math.round(mins / 60)
+        amount = `${h} hour${h === 1 ? '' : 's'}`
+    } else {
+        const d = Math.round(mins / 1440)
+        amount = `${d} day${d === 1 ? '' : 's'}`
+    }
+    return `${amount} ${diff >= 0 ? 'early' : 'late'}`
+}
 
-  const visible = items.filter((i) => courseFilter === 'all' || i.course === courseFilter);
-  const byCourse = useMemo(() => {
-    const m = new Map();
-    visible.forEach((i) => m.set(i.course, [...(m.get(i.course) ?? []), i]));
-    return [...m.entries()];
-  }, [visible]);
+// Ginagawang row na pwedeng i-display (kinukuha ang live data kung kailangan)
+function resolveRow(row, assignments, submissions) {
+    if (row.kind === 'sample') return { ...row, action: null }
 
-  const graded = items.filter((i) => i.status === 'graded');
-  const overall = graded.length ? Math.round(graded.reduce((s, g) => s + pct(g), 0) / graded.length) : null;
-  const waiting = items.filter((i) => i.status === 'submitted').length;
-  const missing = items.filter((i) => i.status === 'missing').length;
+    const task = assignments.find((a) => a.id === row.taskId)
+    if (!task) return null
 
-  return (
-    <main className="grades" aria-labelledby="grades-title">
-      <h1 id="grades-title">My Grades</h1>
+    const to = task.type === 'quiz' ? `/quiz/${task.id}` : `/assignment/${task.id}`
+    const sub = submissions[task.id]
 
-      <section className="grades__summary" aria-label="Grade summary">
-        <div className="stat stat--average">
-          <div className="stat__label">Overall average</div>
-          <div className="stat__value">{overall === null ? '—' : `${overall}%`}</div>
-        </div>
-        <div className="stat stat--compact">
-          <div className="stat__label">Waiting for grade</div>
-          <div className="stat__value">{waiting}</div>
-        </div>
-        <div className="stat stat--compact">
-          <div className="stat__label">Missing work</div>
-          <div className="stat__value">{missing}</div>
-        </div>
-      </section>
+    if (sub) {
+        return {
+            key: row.key,
+            title: task.title,
+            status: 'waiting',
+            note: `Submitted ${earlyLate(sub.submittedAt, task.dueAt)} · ${formatDateTime(sub.submittedAt)}`,
+            action: { to, label: 'View submission' },
+        }
+    }
 
-      <div className="grades__toolbar">
-        <label htmlFor="course-filter">Show course:</label>
-        <select id="course-filter" value={courseFilter} onChange={(e) => setCourseFilter(e.target.value)}>
-          <option value="all">All courses</option>
-          {courses.map((c) => <option key={c} value={c}>{c}</option>)}
-        </select>
-      </div>
+    const { label, overdue } = getCountdown(task.dueAt)
+    return {
+        key: row.key,
+        title: task.title,
+        status: overdue ? 'missing' : 'pending',
+        note: `${label} · ${formatDateTime(task.dueAt)}`,
+        action: { to, label: 'Open task' },
+    }
+}
 
-      {/* Announces filter result changes to screen readers */}
-      <p className="sr-only" role="status">{visible.length} {visible.length === 1 ? 'item' : 'items'} shown</p>
+const percent = (r) => (r.score / r.max) * 100
 
-      {byCourse.length === 0 && <div className="empty">No grades to show yet.</div>}
+function average(rows) {
+    const graded = rows.filter((r) => r.status === 'graded')
+    if (graded.length === 0) return null
+    return Math.round(graded.reduce((sum, r) => sum + percent(r), 0) / graded.length)
+}
 
-      {byCourse.map(([course, rows], idx) => {
-        const g = rows.filter((r) => r.status === 'graded');
-        const avg = g.length ? Math.round(g.reduce((s, r) => s + pct(r), 0) / g.length) : null;
-        const hid = `course-${idx}`;
-        return (
-          <section className="course" key={course} aria-labelledby={hid}>
-            <div className="course__head">
-              <h2 id={hid}>{course}</h2>
-              <span className="course__avg">{avg === null ? 'No grade yet' : `Course average: ${avg}%`}</span>
+export default function Grades() {
+    const { assignments, submissions } = useApp()
+    const [courseFilter, setCourseFilter] = useState('all')
+
+    const courses = gradebook.map((c) => ({
+        ...c,
+        rows: c.rows
+            .map((r) => resolveRow(r, assignments, submissions))
+            .filter(Boolean),
+    }))
+
+    const allRows = courses.flatMap((c) => c.rows)
+    const overall = average(allRows)
+    const waiting = allRows.filter((r) => r.status === 'waiting').length
+    const missing = allRows.filter((r) => r.status === 'missing').length
+
+    const visible =
+        courseFilter === 'all'
+            ? courses
+            : courses.filter((c) => c.courseId === courseFilter)
+
+    return (
+        <div className="gr-page">
+            <h1>My Grades</h1>
+
+            <div className="gr-summary">
+                <div className="gr-overall">
+                    <p className="gr-label">Overall average</p>
+                    <p className="gr-big">{overall === null ? '—' : `${overall}%`}</p>
+                </div>
+                <div className="gr-stats">
+                    <div className="gr-stat">
+                        <p>Waiting for grade</p>
+                        <strong>{waiting}</strong>
+                    </div>
+                    <div className="gr-stat">
+                        <p>Missing work</p>
+                        <strong>{missing}</strong>
+                    </div>
+                </div>
             </div>
-            <table>
-              <caption className="sr-only">Grades for {course}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Task</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Grade</th>
-                  <th scope="col"><span className="sr-only">Action</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => {
-                  const p = r.status === 'graded' ? pct(r) : null;
-                  return (
-                    <tr key={r.id}>
-                      <td data-label="Task">
-                        <div className="task__title">{r.title}</div>
-                        <div className="task__meta">
-                          {r.submittedAt
-                            ? `${formatSubmissionTiming(r.submittedAt, r.due)} · ${formatDateTime(r.submittedAt)}`
-                            : `${formatRelativeDeadline(r.due, now)} · ${formatDateTime(r.due)}`}
+
+            <div className="gr-filter">
+                <label htmlFor="gr-course">Show course:</label>
+                <select
+                    id="gr-course"
+                    value={courseFilter}
+                    onChange={(e) => setCourseFilter(e.target.value)}
+                >
+                    <option value="all">All courses</option>
+                    {courses.map((c) => (
+                        <option key={c.courseId} value={c.courseId}>
+                            {c.code} – {c.title}
+                        </option>
+                    ))}
+                </select>
+            </div>
+
+            {visible.map((c) => {
+                const avg = average(c.rows)
+                const headingId = `gr-course-${c.courseId}`
+                return (
+                    <section key={c.courseId} className="gr-course" aria-labelledby={headingId}>
+                        <header className="gr-course-head">
+                            <h2 id={headingId}>
+                                {c.code} – {c.title}
+                            </h2>
+                            <span className="gr-pill">
+                                {avg === null ? 'No grades yet' : `Course average: ${avg}%`}
+                            </span>
+                        </header>
+
+                        <div
+                            className="gr-table-wrap"
+                            role="region"
+                            aria-label={`Grades for ${c.title}`}
+                            tabIndex={0}
+                        >
+                            <table className="gr-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Task</th>
+                                        <th scope="col">Status</th>
+                                        <th scope="col">Grade</th>
+                                        <th scope="col">
+                                            <span className="gr-sr">Action</span>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {c.rows.map((r) => {
+                                        const ui = STATUS_UI[r.status]
+                                        return (
+                                            <tr key={r.key}>
+                                                <td>
+                                                    <strong>{r.title}</strong>
+                                                    <div className="gr-note">{r.note}</div>
+                                                </td>
+                                                <td>
+                                                    <StatusBadge variant={ui.variant}>{ui.text}</StatusBadge>
+                                                </td>
+                                                <td>
+                                                    {r.status === 'graded' ? (
+                                                        <>
+                                                            <strong>
+                                                                {r.score} / {r.max} ({Math.round(percent(r))}%)
+                                                            </strong>
+                                                            <div className="gr-bar" aria-hidden="true">
+                                                                <span style={{ width: `${percent(r)}%` }} />
+                                                            </div>
+                                                            <div className="gr-remark">{r.remark}</div>
+                                                            <div className="gr-feedback">
+                                                                <strong>Feedback:</strong> {r.feedback}
+                                                            </div>
+                                                        </>
+                                                    ) : (
+                                                        <span className="gr-muted">Not graded yet</span>
+                                                    )}
+                                                </td>
+                                                <td className="gr-action">
+                                                    {r.action && <Link to={r.action.to}>{r.action.label}</Link>}
+                                                </td>
+                                            </tr>
+                                        )
+                                    })}
+                                </tbody>
+                            </table>
                         </div>
-                      </td>
-                      <td data-label="Status"><Badge status={r.status} /></td>
-                      <td data-label="Grade">
-                        {p === null ? <span className="task__meta">Not graded yet</span> : (
-                          <>
-                            <span className="score">{r.score} / {r.max} ({p}%)</span>
-                            <div className="task__meta">{plainWords(p)}</div>
-                            <div className="bar" role="img" aria-label={`${p} percent`}><span style={{ width: `${p}%` }} /></div>
-                            {r.feedback && <div className="feedback"><strong>Feedback:</strong> {r.feedback}</div>}
-                          </>
-                        )}
-                      </td>
-                      <td data-label="Action">
-                        {(r.status === 'none' || r.status === 'missing') && (
-                          <a className="link" href="#/assignment">Open task<span className="sr-only">: {r.title}</span></a>
-                        )}
-                        {r.status === 'submitted' && (
-                          <a className="link" href="#/assignment">View submission<span className="sr-only">: {r.title}</span></a>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </section>
-        );
-      })}
-    </main>
-  );
+                    </section>
+                )
+            })}
+        </div>
+    )
 }
