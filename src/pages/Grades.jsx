@@ -9,9 +9,9 @@ import './Grades.css'
 
 const STATUS_UI = {
     graded: { variant: 'success', text: 'Graded' },
-    waiting: { variant: 'warning', text: 'Submitted – waiting for grade' },
+    waiting: { variant: 'success', text: 'Submitted' },
     missing: { variant: 'danger', text: 'Missing – not submitted' },
-    pending: { variant: 'neutral', text: 'Not submitted yet' },
+    pending: { variant: 'neutral', text: 'Not submitted yet', plain: true },
 }
 
 // "2 days early" / "6 hours late"
@@ -168,7 +168,7 @@ export default function Grades() {
                                                     <div className="gr-note">{r.note}</div>
                                                 </td>
                                                 <td>
-                                                    <StatusBadge variant={ui.variant}>{ui.text}</StatusBadge>
+                                                    {ui.plain ? <span className="gr-muted">{ui.text}</span> : <StatusBadge variant={ui.variant}>{ui.text}</StatusBadge>}
                                                 </td>
                                                 <td>
                                                     {r.status === 'graded' ? (

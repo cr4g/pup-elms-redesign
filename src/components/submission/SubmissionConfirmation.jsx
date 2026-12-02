@@ -1,4 +1,3 @@
-import Icon from '../common/Icon'
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import Button from '../common/Button'
@@ -19,7 +18,7 @@ export default function SubmissionConfirmation({ submission, focusOnMount, onRem
     return (
         <section className="card confirmation" aria-labelledby="confirmation-title">
             <h2 id="confirmation-title" ref={headingRef} tabIndex={-1}>
-                <Icon name="check" size={20} /> Submission received
+                <span aria-hidden="true">✓</span> Submission received
             </h2>
 
             <dl className="confirmation-details">

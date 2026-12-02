@@ -1,4 +1,3 @@
-import Icon from '../common/Icon'
 import { useState } from 'react'
 import { useApp } from '../../context/AppContext'
 import Modal from '../common/Modal'
@@ -54,7 +53,7 @@ function JoinForm({ onClose, onJoined }) {
       <div id="enrollment-key-error">
         {error && (
           <p className="field-error" role="alert">
-            <Icon name="x" size={14} /> {error}
+            <span aria-hidden="true">✕</span> {error}
           </p>
         )}
       </div>

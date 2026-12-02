@@ -1,4 +1,3 @@
-import Icon from '../components/common/Icon'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
@@ -270,7 +269,7 @@ export default function Calendar() {
                     Source: PUP University Calendar (as of {CALENDAR_SOURCE.asOf}). Dates may
                     change, so check the{' '}
                     <a href={CALENDAR_SOURCE.url} target="_blank" rel="noopener noreferrer">
-                        official calendar <Icon name="external" size={14} />
+                        official calendar <span aria-hidden="true">↗</span>
                         <span className="cal-sr"> (opens in a new tab)</span>
                     </a>
                     .

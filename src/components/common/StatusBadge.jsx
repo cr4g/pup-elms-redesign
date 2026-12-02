@@ -1,18 +1,5 @@
-import Icon from './Icon'
-
 // variant: 'warning' | 'success' | 'danger' | 'neutral'
-// May icon + text para hindi lang kulay ang nagsasabi ng status (accessibility)
-const ICONS = {
-  warning: 'clock',
-  success: 'check',
-  danger: 'alert',
-  neutral: 'dot',
-}
-
+// Text lang. Ang mismong salita ang nagsasabi ng status, hindi lang kulay.
 export default function StatusBadge({ variant = 'neutral', children }) {
-  return (
-    <span className={`badge badge-${variant}`}>
-      <Icon name={ICONS[variant]} size={14} /> {children}
-    </span>
-  )
+  return <span className={`badge badge-${variant}`}>{children}</span>
 }

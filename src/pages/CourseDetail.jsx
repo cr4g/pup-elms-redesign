@@ -1,4 +1,3 @@
-import Icon from '../components/common/Icon'
 import { Link, useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { initialCourses, enrollmentKeys } from '../data/courses'
@@ -65,7 +64,7 @@ export default function CourseDetail() {
     return (
         <div className="detail-page">
             <Link to="/courses" className="page-back">
-                <Icon name="arrow-left" /> Back to My Courses
+                <span aria-hidden="true">←</span> Back to My Courses
             </Link>
 
             <header className="detail-header">
