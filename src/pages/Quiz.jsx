@@ -1,4 +1,3 @@
-import Icon from '../components/common/Icon'
 import { Link, useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import useCountdown from '../hooks/useCountdown'
@@ -12,7 +11,7 @@ function QuizContent({ quiz, courseName }) {
     return (
         <div className="detail-page">
             <Link to={`/courses/${quiz.courseId}`} className="page-back">
-                <Icon name="arrow-left" /> Back to {courseName}
+                <span aria-hidden="true">←</span> Back to {courseName}
             </Link>
 
             <header className="detail-header">
@@ -61,7 +60,7 @@ function QuizContent({ quiz, courseName }) {
                     target="_blank"
                     rel="noopener noreferrer"
                 >
-                    Open quiz form <Icon name="external" />
+                    Open quiz form <span aria-hidden="true">↗</span>
                     <span className="visually-hidden"> (opens in a new tab)</span>
                 </a>
                 <p className="muted detail-note">

@@ -1,4 +1,3 @@
-import Icon from '../common/Icon'
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useApp } from '../../context/AppContext'
@@ -155,7 +154,7 @@ export default function Layout() {
             aria-expanded={navOpen}
             onClick={toggleNav}
           >
-            <span aria-hidden="true">{navOpen ? <Icon name="x" size={22} /> : <Icon name="menu" size={22} />}</span>
+            <span aria-hidden="true">{navOpen ? <span aria-hidden="true">✕</span> : <span aria-hidden="true">☰</span>}</span>
           </button>
         </div>
       </header>

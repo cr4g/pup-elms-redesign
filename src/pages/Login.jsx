@@ -1,4 +1,3 @@
-import Icon from '../components/common/Icon'
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
@@ -75,7 +74,7 @@ export default function Login() {
         <div id="student-number-error" aria-live="polite">
           {errors.studentNumber && (
             <p className="field-error" role="alert">
-              <Icon name="x" size={14} /> {errors.studentNumber}
+              <span aria-hidden="true">✕</span> {errors.studentNumber}
             </p>
           )}
         </div>
@@ -106,7 +105,7 @@ export default function Login() {
         <div id="password-error">
           {errors.password && (
             <p className="field-error" role="alert">
-              <Icon name="x" size={14} /> {errors.password}
+              <span aria-hidden="true">✕</span> {errors.password}
             </p>
           )}
         </div>

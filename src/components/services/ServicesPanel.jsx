@@ -1,4 +1,3 @@
-import Icon from '../common/Icon'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useApp } from '../../context/AppContext'
 import './services.css'
@@ -70,7 +69,7 @@ export default function ServicesPanel({ onNavigate }) {
       >
         PUP Services{' '}
         <span className="services-caret" aria-hidden="true">
-          <Icon name="chevron-down" size={16} />
+          <span aria-hidden="true">▾</span>
         </span>
       </button>
 
@@ -95,7 +94,7 @@ export default function ServicesPanel({ onNavigate }) {
                   <span className="service-name">
                     {s.name}
                     <span className="service-external" aria-hidden="true">
-                      <Icon name="external" size={14} />
+                      <span aria-hidden="true">↗</span>
                     </span>
                   </span>
                   <span className="service-desc">{s.description}</span>
