@@ -9,8 +9,9 @@ export const assignments = [
     title: 'Assignment 1',
     type: 'assignment',
     dueAt: hoursFromNow(2),
+    points: 100,
     instructions:
-      'Submit your usability evaluation of a school system as a single PDF file.',
+      "Evaluate the usability of a school system using Nielsen's 10 heuristics. Identify at least 5 usability issues, include a screenshot for each, and propose one fix per issue. Submit everything as a single PDF.",
     acceptedTypes: ['application/pdf'],
     acceptedLabel: 'PDF',
     maxSizeMB: 2,
@@ -20,8 +21,15 @@ export const assignments = [
     id: 'q1',
     courseId: 'cyber',
     title: 'Quiz 1',
-    type: 'quiz', // quizzes are outside project scope, display lang
-    dueAt: hoursFromNow(72),
-    instructions: '',
+    type: 'quiz',
+    dueAt: hoursFromNow(60),
+    points: 20,
+    items: 20,
+    timeLimit: '30 minutes',
+    attempts: 1,
+    instructions:
+      'Covers Modules 1 to 3: malware and rootkits, denial-of-service attacks, and software patches. Answer all items in the quiz form, then submit it once.',
+    // Placeholder lang. Palitan ng totoong link ng form kung meron.
+    formUrl: 'https://forms.google.com/',
   },
 ]

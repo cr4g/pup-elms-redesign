@@ -1,3 +1,4 @@
+import Icon from '../components/common/Icon'
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
@@ -15,6 +16,7 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [errors, setErrors] = useState({})
 
+  // Kapag naka-login na, diretso sa Home
   if (user) return <Navigate to="/" replace />
 
   const parsed = parseStudentNumber(studentNumber)
@@ -68,23 +70,15 @@ export default function Login() {
           onChange={handleStudentNumberChange}
           onBlur={handleStudentNumberBlur}
           aria-invalid={errors.studentNumber ? 'true' : 'false'}
-          aria-describedby="student-number-help student-number-error"
+          aria-describedby="student-number-error"
         />
-        <p id="student-number-help" className="login-help">
-          Format: YEAR-NUMBER-CAMPUS-0 (regular) or -1 (irregular)
-        </p>
-        <div id="student-number-error">
+        <div id="student-number-error" aria-live="polite">
           {errors.studentNumber && (
             <p className="field-error" role="alert">
-              ✕ {errors.studentNumber}
+              <Icon name="x" size={14} /> {errors.studentNumber}
             </p>
           )}
         </div>
-        {parsed.valid && (
-          <p className="login-detected">
-            ✓ {parsed.campus} · {parsed.status} student
-          </p>
-        )}
 
         <label htmlFor="password" className="login-label">
           Password
@@ -112,7 +106,7 @@ export default function Login() {
         <div id="password-error">
           {errors.password && (
             <p className="field-error" role="alert">
-              ✕ {errors.password}
+              <Icon name="x" size={14} /> {errors.password}
             </p>
           )}
         </div>

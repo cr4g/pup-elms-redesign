@@ -60,3 +60,14 @@ a.task-card:hover { border-color: var(--maroon); }
 @media (max-width: 768px) {
   .home-grid { grid-template-columns: 1fr; }
 }
+
+/* Clickable course cards */
+a.course-card {
+    display: block;
+    color: var(--text);
+    text-decoration: none;
+}
+
+    a.course-card:hover {
+        background: var(--gold-light);
+    }

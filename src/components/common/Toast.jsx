@@ -1,6 +1,7 @@
+import Icon from './Icon'
+
 export default function Toast({ toast, onClose }) {
   if (!toast) return null
-  const icon = toast.type === 'error' ? '✕' : '✓'
 
   return (
     <div
@@ -8,10 +9,10 @@ export default function Toast({ toast, onClose }) {
       role="status"
       aria-live="polite"
     >
-      <span aria-hidden="true">{icon}</span>
+      <Icon name={toast.type === 'error' ? 'alert' : 'check'} size={18} />
       <span>{toast.message}</span>
       <button type="button" onClick={onClose} aria-label="Dismiss message">
-        ×
+        <Icon name="x" size={18} />
       </button>
     </div>
   )

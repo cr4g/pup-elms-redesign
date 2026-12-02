@@ -10,7 +10,7 @@ export const services = [
     id: 'pupsis',
     name: 'PUPSIS',
     description: 'Enrollment, schedules, and records',
-    url: 'https://www.pup.edu.ph/',
+    url: 'https://sis2.pup.edu.ph/',
   },
   {
     id: 'odrs',

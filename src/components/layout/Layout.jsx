@@ -1,3 +1,4 @@
+import Icon from '../common/Icon'
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useApp } from '../../context/AppContext'
@@ -104,14 +105,9 @@ export default function Layout() {
           <NavLink to="/grades" className="nav-link" onClick={closeNav}>
             Grades
           </NavLink>
-          <button
-            type="button"
-            className="nav-link nav-link-disabled"
-            aria-disabled="true"
-            title="Calendar is not available in this prototype yet"
-          >
-            Calendar <span className="nav-soon">Soon</span>
-          </button>
+                  <NavLink to="/calendar" className="nav-link" onClick={closeNav}>
+                      Calendar
+                  </NavLink>
           <ServicesPanel onNavigate={closeNav} />
         </nav>
 
@@ -159,7 +155,7 @@ export default function Layout() {
             aria-expanded={navOpen}
             onClick={toggleNav}
           >
-            <span aria-hidden="true">{navOpen ? '✕' : '☰'}</span>
+            <span aria-hidden="true">{navOpen ? <Icon name="x" size={22} /> : <Icon name="menu" size={22} />}</span>
           </button>
         </div>
       </header>
