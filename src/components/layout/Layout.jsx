@@ -104,9 +104,9 @@ export default function Layout() {
           <NavLink to="/grades" className="nav-link" onClick={closeNav}>
             Grades
           </NavLink>
-                  <NavLink to="/calendar" className="nav-link" onClick={closeNav}>
-                      Calendar
-                  </NavLink>
+          <NavLink to="/calendar" className="nav-link" onClick={closeNav}>
+            Calendar
+          </NavLink>
           <ServicesPanel onNavigate={closeNav} />
         </nav>
 
@@ -154,12 +154,17 @@ export default function Layout() {
             aria-expanded={navOpen}
             onClick={toggleNav}
           >
-            <span aria-hidden="true">{navOpen ? <span aria-hidden="true">✕</span> : <span aria-hidden="true">☰</span>}</span>
+            <span aria-hidden="true">{navOpen ? '✕' : '☰'}</span>
           </button>
         </div>
       </header>
 
-      <main id="main-content" className="container" ref={mainRef} tabIndex={-1}>
+      <main
+        id="main-content"
+        className="container app-main"
+        ref={mainRef}
+        tabIndex={-1}
+      >
         <Outlet />
       </main>
     </>
