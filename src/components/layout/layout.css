@@ -172,3 +172,13 @@ main:focus {
     max-width: calc(100vw - 32px);
   }
 }
+
+/* ---------- PUP background (lahat ng page sa loob ng Layout) ---------- */
+.app-main::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: url('../../assets/backgrounds/home-bg.jpg') center / cover no-repeat;
+  opacity: 0.15;
+  z-index: -1;
+}
